@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>خطة SIPOC - الوحدة المحلية بالشعراء</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&amp;family=Tajawal:wght@300;400;500;700&amp;display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --primary: #1a3a5c;
+    --secondary: #0e6e55;
+    --accent: #c8a84b;
+    --danger: #b83232;
+    --light-bg: #f0f4f8;
+    --card-bg: #ffffff;
+    --text: #1a2940;
+    --subtext: #4a6080;
+    --border: #d0dce8;
+    --s-color: #1a6db5;
+    --i-color: #0e7a5a;
+    --p-color: #7b3fa0;
+    --o-color: #c05c15;
+    --c-color: #b82222;
+    --support-color: #2e7d9a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', 'Tajawal', sans-serif;
+    background: #e8eef5;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  /* ===== HEADER ===== */
+  .hero {
+    background: linear-gradient(135deg, #0d2137 0%, #1a3a5c 40%, #0e5c45 100%);
+    color: white;
+    padding: 50px 40px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(200,168,75,0.12);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -40px;
+    width: 250px; height: 250px;
+    border-radius: 50%;
+    background: rgba(14,110,85,0.15);
+  }
+  .hero-inner { position: relative; z-index: 2; max-width: 1200px; margin: 0 auto; }
+  .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #1a2940;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 16px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: clamp(22px, 3.5vw, 38px);
+    font-weight: 900;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .hero p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.75);
+    max-width: 700px;
+  }
+  .hero-meta {
+    display: flex; gap: 30px; margin-top: 24px; flex-wrap: wrap;
+  }
+  .meta-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: rgba(255,255,255,0.8);
+  }
+  .meta-item .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* ===== LAYOUT ===== */
+  .container { max-width: 1300px; margin: 0 auto; padding: 0 24px; }
+  .section { padding: 40px 0; }
+  .section-title {
+    font-size: 20px; font-weight: 800;
+    color: var(--primary);
+    border-right: 5px solid var(--accent);
+    padding-right: 14px;
+    margin-bottom: 28px;
+  }
+  .section-title span { font-size: 13px; font-weight: 400; color: var(--subtext); display: block; margin-top: 2px; }
+
+  /* ===== SIPOC BAR ===== */
+  .sipoc-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    margin-bottom: 40px;
+  }
+  .sipoc-cell {
+    padding: 22px 16px;
+    text-align: center;
+    color: white;
+    position: relative;
+  }
+  .sipoc-cell::after {
+    content: '◀';
+    position: absolute;
+    left: -12px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 22px;
+    color: rgba(255,255,255,0.4);
+    z-index: 2;
+  }
+  .sipoc-cell:first-child::after { display: none; }
+  .sipoc-cell.s { background: var(--s-color); }
+  .sipoc-cell.i { background: var(--i-color); }
+  .sipoc-cell.p { background: var(--p-color); }
+  .sipoc-cell.o { background: var(--o-color); }
+  .sipoc-cell.c { background: var(--c-color); }
+  .sipoc-cell .letter {
+    font-size: 34px; font-weight: 900;
+    opacity: 0.2;
+    line-height: 1;
+  }
+  .sipoc-cell .label { font-size: 15px; font-weight: 700; margin-top: 4px; }
+  .sipoc-cell .sublabel { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+
+  /* ===== PROCESS CARDS ===== */
+  .processes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 24px;
+  }
+  .process-card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+    border: 1px solid var(--border);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .process-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  }
+  .card-header {
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-icon {
+    width: 46px; height: 46px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .card-title { font-size: 15px; font-weight: 700; }
+  .card-type {
+    font-size: 11px; font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 12px;
+    margin-right: auto;
+  }
+  .type-main { background: #e8f0fb; color: var(--s-color); }
+  .type-support { background: #e6f4ef; color: var(--secondary); }
+
+  .card-body { padding: 18px 20px; }
+
+  /* ===== SIPOC STACK (robust, no horizontal clipping) ===== */
+  .sipoc-stack { display: flex; flex-direction: column; }
+  .sipoc-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eef2f7;
+  }
+  .sipoc-row:last-child { border-bottom: none; }
+  .sipoc-row:hover { background: #f7fafd; }
+  .sipoc-row-label {
+    flex: 0 0 88px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: white;
+    font-weight: 700;
+  }
+  .sipoc-row-label .row-letter { font-size: 14px; font-weight: 900; }
+  .sipoc-row-label .row-label-text { font-size: 11.5px; font-weight: 600; }
+  .label-s { background: var(--s-color); }
+  .label-i { background: var(--i-color); }
+  .label-p { background: var(--p-color); }
+  .label-o { background: var(--o-color); }
+  .label-c { background: var(--c-color); }
+  .sipoc-row-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-content: flex-start;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 2px 2px 2px 0;
+    line-height: 1.6;
+  }
+  .tag-s { background: #ddeeff; color: var(--s-color); }
+  .tag-i { background: #d9f0e8; color: var(--secondary); }
+  .tag-p { background: #eeddf8; color: var(--p-color); }
+  .tag-o { background: #fde8d4; color: var(--o-color); }
+  .tag-c { background: #fce0e0; color: var(--danger); }
+
+  /* ===== FLOW CHART ===== */
+  .flowchart {
+    background: var(--card-bg);
+    border-radius: 14px;
+    padding: 30px 24px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    margin-bottom: 24px;
+  }
+  .flowchart-title {
+    font-size: 15px; font-weight: 700;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .flow-container {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    min-width: 700px;
+  }
+  .flow-step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+  .flow-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 38px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--border) 0%, var(--border) 100%);
+    z-index: 0;
+  }
+  .flow-node {
+    width: 76px; height: 76px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    z-index: 1;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    position: relative;
+  }
+  .flow-arrow {
+    position: absolute;
+    top: 26px;
+    left: -18px;
+    font-size: 22px;
+    color: var(--accent);
+    z-index: 2;
+  }
+  .flow-step:first-child .flow-arrow { display: none; }
+  .flow-label {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    max-width: 90px;
+    line-height: 1.4;
+  }
+  .flow-sub {
+    font-size: 10.5px;
+    color: var(--subtext);
+    text-align: center;
+    max-width: 90px;
+    margin-top: 3px;
+  }
+
+  .flow-decision {
+    width: 76px; height: 76px;
+    background: var(--accent);
+    transform: rotate(45deg);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    position: relative; z-index: 1;
+  }
+  .flow-decision span {
+    transform: rotate(-45deg);
+    font-size: 22px;
+  }
+
+  /* ===== KPI CARDS ===== */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .kpi-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    text-align: center;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+  }
+  .kpi-icon { font-size: 28px; margin-bottom: 8px; }
+  .kpi-value { font-size: 26px; font-weight: 900; color: var(--primary); }
+  .kpi-label { font-size: 12px; color: var(--subtext); margin-top: 4px; }
+
+  /* ===== SWIMLANE ===== */
+  .swimlane {
+    background: var(--card-bg);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+    overflow-x: auto;
+  }
+  .swimlane-header {
+    background: var(--primary);
+    color: white;
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .swimlane-row {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    border-bottom: 1px solid var(--border);
+    min-width: 600px;
+  }
+  .swimlane-row:last-child { border-bottom: none; }
+  .lane-label {
+    background: var(--light-bg);
+    padding: 14px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    border-left: 1px solid var(--border);
+    display: flex; align-items: center;
+  }
+  .lane-content {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lane-box {
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+  }
+  .lane-arrow { font-size: 16px; color: var(--accent); flex-shrink: 0; }
+
+  /* ===== MATRIX ===== */
+  .matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .matrix-table th, .matrix-table td {
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: right;
+  }
+  .matrix-table thead th {
+    background: var(--primary);
+    color: white;
+    font-weight: 700;
+  }
+  .matrix-table tbody tr:nth-child(even) td { background: #f7fafd; }
+  .matrix-table tbody tr:hover td { background: #edf4fb; }
+  .priority-high { background: #fce0e0 !important; color: var(--danger); font-weight: 700; border-radius: 6px; padding: 3px 10px; }
+  .priority-med { background: #fff3d9 !important; color: #a06010; font-weight: 700; border-radius: 6px; padding: 3px 10px; }
+  .priority-low { background: #d9f0e8 !important; color: var(--secondary); font-weight: 700; border-radius: 6px; padding: 3px 10px; }
+  .status-achieved { background: #d9f0e8 !important; color: var(--secondary); font-weight: 700; border-radius: 6px; padding: 3px 10px; white-space: nowrap; }
+  .status-progress { background: #fff3d9 !important; color: #a06010; font-weight: 700; border-radius: 6px; padding: 3px 10px; white-space: nowrap; }
+  .actual-value { font-weight: 700; color: var(--text); }
+
+  /* ===== TABS ===== */
+  .tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid var(--border);
+    background: var(--card-bg);
+    color: var(--subtext);
+    transition: all 0.2s;
+  }
+  .tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .print-section-heading { display: none; }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    background: var(--primary);
+    color: rgba(255,255,255,0.7);
+    padding: 24px;
+    text-align: center;
+    font-size: 13px;
+    margin-top: 40px;
+  }
+
+  /* ===== PRINT ===== */
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { background: white; }
+    .hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .sipoc-bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tabs { display: none !important; }
+    .tab-content { display: block !important; page-break-before: always; }
+    #tab-main { page-break-before: auto; }
+    .process-card, .flowchart { page-break-inside: avoid; }
+    .print-section-heading {
+      display: block;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .sipoc-bar { grid-template-columns: 1fr; }
+    .sipoc-cell::after { display: none; }
+    .processes-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2,1fr); }
+  }
+
+  @media (max-width: 420px) {
+    .sipoc-row { flex-direction: column; gap: 6px; }
+    .sipoc-row-label { flex: 0 0 auto; }
+  }
+</style>
+</head>
+<body>
+<!-- HERO -->
+<div class="hero">
+<div class="hero-inner">
+<div class="badge">منهجية SIPOC</div>
+<h1>خطة العمليات المتكاملة<br/>الوحدة المحلية بالشعراء</h1>
+<p>توثيق شامل للأعمال الرئيسية والمساندة وفق منهجية SIPOC مع خرائط التدفق وأدوات التحسين المستمر</p>
+<div class="hero-meta">
+<div class="meta-item"><div class="dot"></div>الأعمال الرئيسية: 5 عمليات</div>
+<div class="meta-item"><div class="dot"></div>الأعمال المساندة: 6 عمليات</div>
+<div class="meta-item"><div class="dot"></div>إجمالي مؤشرات الأداء: 22</div>
+<div class="meta-item"><div class="dot"></div>نموذج حوكمة متكامل</div>
+</div>
+</div>
+</div>
+<div class="container">
+<!-- SIPOC LEGEND -->
+<div class="section">
+<div class="section-title">مكونات نموذج SIPOC <span>Supplier → Input → Process → Output → Customer</span></div>
+<div class="sipoc-bar">
+<div class="sipoc-cell s">
+<div class="letter">S</div>
+<div class="label">المورد</div>
+<div class="sublabel">Supplier</div>
+</div>
+<div class="sipoc-cell i">
+<div class="letter">I</div>
+<div class="label">المدخلات</div>
+<div class="sublabel">Input</div>
+</div>
+<div class="sipoc-cell p">
+<div class="letter">P</div>
+<div class="label">العملية</div>
+<div class="sublabel">Process</div>
+</div>
+<div class="sipoc-cell o">
+<div class="letter">O</div>
+<div class="label">المخرجات</div>
+<div class="sublabel">Output</div>
+</div>
+<div class="sipoc-cell c">
+<div class="letter">C</div>
+<div class="label">العميل</div>
+<div class="sublabel">Customer</div>
+</div>
+</div>
+<!-- KPIs -->
+<div class="kpi-grid">
+<div class="kpi-card">
+<div class="kpi-icon">🏛️</div>
+<div class="kpi-value">5</div>
+<div class="kpi-label">أعمال رئيسية</div>
+</div>
+<div class="kpi-card">
+<div class="kpi-icon">⚙️</div>
+<div class="kpi-value">6</div>
+<div class="kpi-label">أعمال مساندة</div>
+</div>
+<div class="kpi-card">
+<div class="kpi-icon">📊</div>
+<div class="kpi-value">22</div>
+<div class="kpi-label">مؤشر أداء KPI</div>
+</div>
+<div class="kpi-card">
+<div class="kpi-icon">👥</div>
+<div class="kpi-value">8</div>
+<div class="kpi-label">جهات مستفيدة</div>
+</div>
+<div class="kpi-card">
+<div class="kpi-icon">🗺️</div>
+<div class="kpi-value">11</div>
+<div class="kpi-label">خريطة تدفق</div>
+</div>
+</div>
+</div>
+<!-- TABS -->
+<div class="section" style="padding-top:0">
+<div class="tabs" id="mainTabs">
+<div class="tab active" onclick="switchTab('main')">📋 الأعمال الرئيسية</div>
+<div class="tab" onclick="switchTab('support')">🔧 الأعمال المساندة</div>
+<div class="tab" onclick="switchTab('flows')">🗺️ خرائط التدفق</div>
+<div class="tab" onclick="switchTab('matrix')">📊 مصفوفة الأداء</div>
+<div class="tab" onclick="switchTab('governance')">🏛️ نموذج الحوكمة</div>
+</div>
+<!-- ========== MAIN PROCESSES ========== -->
+<div class="tab-content active" id="tab-main">
+<div class="print-section-heading">📋 الأعمال الرئيسية — Core Processes</div>
+<div class="section-title">الأعمال الرئيسية<span>Core Processes - تُشكّل القيمة المباشرة للمواطن</span></div>
+<div class="processes-grid">
+<!-- 1 -->
+<div class="process-card">
+<div class="card-header">
+<div class="card-icon" style="background:#e8f0fb">🏗️</div>
+<div>
+<div class="card-title">إصدار تراخيص البناء</div>
+</div>
+<span class="card-type type-main">رئيسي</span>
+</div>
+<div class="card-body">
+<div class="sipoc-stack"><div class="sipoc-row"><div class="sipoc-row-label label-s"><span class="row-letter">S</span><span class="row-label-text">المورد</span></div><div class="sipoc-row-content"><span class="tag tag-s">المواطن</span><span class="tag tag-s">المهندس</span><span class="tag tag-s">هيئة المساحة</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-i"><span class="row-letter">I</span><span class="row-label-text">المدخلات</span></div><div class="sipoc-row-content"><span class="tag tag-i">طلب الترخيص</span><span class="tag tag-i">الرسومات الهندسية</span><span class="tag tag-i">مستندات الملكية</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-p"><span class="row-letter">P</span><span class="row-label-text">العملية</span></div><div class="sipoc-row-content"><span class="tag tag-p">استلام الطلب</span><span class="tag tag-p">المراجعة الفنية</span><span class="tag tag-p">اعتماد الجهات</span><span class="tag tag-p">إصدار القرار</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-o"><span class="row-letter">O</span><span class="row-label-text">المخرجات</span></div><div class="sipoc-row-content"><span class="tag tag-o">ترخيص بناء</span><span class="tag tag-o">رفض مسبّب</span><span class="tag tag-o">ملاحظات تصحيح</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-c"><span class="row-letter">C</span><span class="row-label-text">العميل</span></div><div class="sipoc-row-content"><span class="tag tag-c">المالك / المطوّر</span><span class="tag tag-c">المقاول</span></div></div></div>
+<div style="margin-top:12px;padding:10px;background:#f7fafd;border-radius:8px;font-size:12px;color:var(--subtext)">
+            ⏱️ الوقت المستهدف: <b>15 يوم عمل</b>  |  🎯 مؤشر الرضا: <b>≥ 85%</b>
+</div>
+</div>
+</div>
+<!-- 2 -->
+<div class="process-card">
+<div class="card-header">
+<div class="card-icon" style="background:#e6f4ef">🚿</div>
+<div>
+<div class="card-title">الصرف الصحي والمياه</div>
+</div>
+<span class="card-type type-main">رئيسي</span>
+</div>
+<div class="card-body">
+<div class="sipoc-stack"><div class="sipoc-row"><div class="sipoc-row-label label-s"><span class="row-letter">S</span><span class="row-label-text">المورد</span></div><div class="sipoc-row-content"><span class="tag tag-s">مياه الشرب</span><span class="tag tag-s">شركة الصرف</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-i"><span class="row-letter">I</span><span class="row-label-text">المدخلات</span></div><div class="sipoc-row-content"><span class="tag tag-i">طلب صيانة</span><span class="tag tag-i">تقرير ميداني</span><span class="tag tag-i">مواد البناء</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-p"><span class="row-letter">P</span><span class="row-label-text">العملية</span></div><div class="sipoc-row-content"><span class="tag tag-p">الاستقبال والتصنيف</span><span class="tag tag-p">الكشف الميداني</span><span class="tag tag-p">تنفيذ الصيانة</span><span class="tag tag-p">الإغلاق والمتابعة</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-o"><span class="row-letter">O</span><span class="row-label-text">المخرجات</span></div><div class="sipoc-row-content"><span class="tag tag-o">شبكة سليمة</span><span class="tag tag-o">تقرير إنجاز</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-c"><span class="row-letter">C</span><span class="row-label-text">العميل</span></div><div class="sipoc-row-content"><span class="tag tag-c">المواطنون</span><span class="tag tag-c">المنشآت</span></div></div></div>
+<div style="margin-top:12px;padding:10px;background:#f7fafd;border-radius:8px;font-size:12px;color:var(--subtext)">
+            ⏱️ بلاغ طارئ: <b>4 ساعات</b>  |  ⏱️ صيانة دورية: <b>7 أيام</b>
+</div>
+</div>
+</div>
+<!-- 3 -->
+<div class="process-card">
+<div class="card-header">
+<div class="card-icon" style="background:#fde8d4">🏥</div>
+<div>
+<div class="card-title">الخدمات الصحية والبيطرية</div>
+</div>
+<span class="card-type type-main">رئيسي</span>
+</div>
+<div class="card-body">
+<div class="sipoc-stack"><div class="sipoc-row"><div class="sipoc-row-label label-s"><span class="row-letter">S</span><span class="row-label-text">المورد</span></div><div class="sipoc-row-content"><span class="tag tag-s">وزارة الصحة</span><span class="tag tag-s">موردو الأدوية</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-i"><span class="row-letter">I</span><span class="row-label-text">المدخلات</span></div><div class="sipoc-row-content"><span class="tag tag-i">بيانات المواطنين</span><span class="tag tag-i">تقارير الأوبئة</span><span class="tag tag-i">طلبات التطعيم</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-p"><span class="row-letter">P</span><span class="row-label-text">العملية</span></div><div class="sipoc-row-content"><span class="tag tag-p">الفحص والتشخيص</span><span class="tag tag-p">التطعيم الدوري</span><span class="tag tag-p">مكافحة الأوبئة</span><span class="tag tag-p">الرقابة الصحية</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-o"><span class="row-letter">O</span><span class="row-label-text">المخرجات</span></div><div class="sipoc-row-content"><span class="tag tag-o">تقرير صحي</span><span class="tag tag-o">شهادات تطعيم</span><span class="tag tag-o">قرارات صحية</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-c"><span class="row-letter">C</span><span class="row-label-text">العميل</span></div><div class="sipoc-row-content"><span class="tag tag-c">المواطنون</span><span class="tag tag-c">المزارعون</span><span class="tag tag-c">أصحاب المواشي</span></div></div></div>
+<div style="margin-top:12px;padding:10px;background:#f7fafd;border-radius:8px;font-size:12px;color:var(--subtext)">
+            🎯 تغطية التطعيم المستهدفة: <b>95%</b>  |  ⏱️ استجابة الطوارئ: <b>2 ساعة</b>
+</div>
+</div>
+</div>
+<!-- 4 -->
+<div class="process-card">
+<div class="card-header">
+<div class="card-icon" style="background:#eeddf8">🌿</div>
+<div>
+<div class="card-title">النظافة والمرافق العامة</div>
+</div>
+<span class="card-type type-main">رئيسي</span>
+</div>
+<div class="card-body">
+<div class="sipoc-stack"><div class="sipoc-row"><div class="sipoc-row-label label-s"><span class="row-letter">S</span><span class="row-label-text">المورد</span></div><div class="sipoc-row-content"><span class="tag tag-s">شركات النظافة</span><span class="tag tag-s">موردو المعدات</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-i"><span class="row-letter">I</span><span class="row-label-text">المدخلات</span></div><div class="sipoc-row-content"><span class="tag tag-i">جدول المسارات</span><span class="tag tag-i">سيارات النظافة</span><span class="tag tag-i">بلاغات المواطنين</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-p"><span class="row-letter">P</span><span class="row-label-text">العملية</span></div><div class="sipoc-row-content"><span class="tag tag-p">الجمع اليومي</span><span class="tag tag-p">النقل للمصبّ</span><span class="tag tag-p">كنس الشوارع</span><span class="tag tag-p">الإشراف والمتابعة</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-o"><span class="row-letter">O</span><span class="row-label-text">المخرجات</span></div><div class="sipoc-row-content"><span class="tag tag-o">شوارع نظيفة</span><span class="tag tag-o">تقارير يومية</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-c"><span class="row-letter">C</span><span class="row-label-text">العميل</span></div><div class="sipoc-row-content"><span class="tag tag-c">المجتمع المحلي</span><span class="tag tag-c">المحليات</span></div></div></div>
+<div style="margin-top:12px;padding:10px;background:#f7fafd;border-radius:8px;font-size:12px;color:var(--subtext)">
+            ⏱️ دورة الجمع: <b>يومياً / الأحياء المكتظة</b>  |  🎯 رضا المواطن: <b>≥ 80%</b>
+</div>
+</div>
+</div>
+<!-- 5 -->
+<div class="process-card">
+<div class="card-header">
+<div class="card-icon" style="background:#fce0e0">🛣️</div>
+<div>
+<div class="card-title">الطرق والبنية التحتية</div>
+</div>
+<span class="card-type type-main">رئيسي</span>
+</div>
+<div class="card-body">
+<div class="sipoc-stack"><div class="sipoc-row"><div class="sipoc-row-label label-s"><span class="row-letter">S</span><span class="row-label-text">المورد</span></div><div class="sipoc-row-content"><span class="tag tag-s">المحافظة</span><span class="tag tag-s">المقاولون</span><span class="tag tag-s">مورد الخامات</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-i"><span class="row-letter">I</span><span class="row-label-text">المدخلات</span></div><div class="sipoc-row-content"><span class="tag tag-i">تقرير الحصر</span><span class="tag tag-i">الاعتماد المالي</span><span class="tag tag-i">الخرائط الهندسية</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-p"><span class="row-letter">P</span><span class="row-label-text">العملية</span></div><div class="sipoc-row-content"><span class="tag tag-p">حصر الاحتياجات</span><span class="tag tag-p">الطرح والتعاقد</span><span class="tag tag-p">تنفيذ الأعمال</span><span class="tag tag-p">الاستلام والتسليم</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-o"><span class="row-letter">O</span><span class="row-label-text">المخرجات</span></div><div class="sipoc-row-content"><span class="tag tag-o">طرق مُنجزة</span><span class="tag tag-o">محاضر الاستلام</span><span class="tag tag-o">صور تنفيذية</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-c"><span class="row-letter">C</span><span class="row-label-text">العميل</span></div><div class="sipoc-row-content"><span class="tag tag-c">المواطنون</span><span class="tag tag-c">وحدات محلية</span></div></div></div>
+<div style="margin-top:12px;padding:10px;background:#f7fafd;border-radius:8px;font-size:12px;color:var(--subtext)">
+            📅 برنامج سنوي للصيانة  |  🎯 إنجاز المشروعات: <b>90%</b> في الوقت المحدد
+          </div>
+</div>
+</div>
+</div>
+</div><!-- end tab-main -->
+<!-- ========== SUPPORT PROCESSES ========== -->
+<div class="tab-content" id="tab-support">
+<div class="print-section-heading">🔧 الأعمال المساندة — Support Processes</div>
+<div class="section-title">الأعمال المساندة<span>Support Processes - تمكّن العمليات الرئيسية وتضمن استدامتها</span></div>
+<div class="processes-grid">
+<!-- S1 -->
+<div class="process-card">
+<div class="card-header">
+<div class="card-icon" style="background:#e6f4ef">👩‍💼</div>
+<div><div class="card-title">إدارة الموارد البشرية</div></div>
+<span class="card-type type-support">مساند</span>
+</div>
+<div class="card-body">
+<div class="sipoc-stack"><div class="sipoc-row"><div class="sipoc-row-label label-s"><span class="row-letter">S</span><span class="row-label-text">المورد</span></div><div class="sipoc-row-content"><span class="tag tag-s">ديوان عام</span><span class="tag tag-s">المحافظة</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-i"><span class="row-letter">I</span><span class="row-label-text">المدخلات</span></div><div class="sipoc-row-content"><span class="tag tag-i">قرارات التعيين</span><span class="tag tag-i">خطة التدريب</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-p"><span class="row-letter">P</span><span class="row-label-text">العملية</span></div><div class="sipoc-row-content"><span class="tag tag-p">الاستقطاب</span><span class="tag tag-p">التدريب</span><span class="tag tag-p">تقييم الأداء</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-o"><span class="row-letter">O</span><span class="row-label-text">المخرجات</span></div><div class="sipoc-row-content"><span class="tag tag-o">موظفون مؤهلون</span><span class="tag tag-o">تقييم سنوي</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-c"><span class="row-letter">C</span><span class="row-label-text">العميل</span></div><div class="sipoc-row-content"><span class="tag tag-c">جميع الأقسام</span></div></div></div>
+<div style="margin-top:12px;padding:10px;background:#f7fafd;border-radius:8px;font-size:12px;color:var(--subtext)">
+            🎯 معدل التدريب: <b>40 ساعة/سنة/موظف</b>
+</div>
+</div>
+</div>
+<!-- S2 -->
+<div class="process-card">
+<div class="card-header">
+<div class="card-icon" style="background:#e8f0fb">💰</div>
+<div><div class="card-title">الشؤون المالية والمحاسبة</div></div>
+<span class="card-type type-support">مساند</span>
+</div>
+<div class="card-body">
+<div class="sipoc-stack"><div class="sipoc-row"><div class="sipoc-row-label label-s"><span class="row-letter">S</span><span class="row-label-text">المورد</span></div><div class="sipoc-row-content"><span class="tag tag-s">المحافظة</span><span class="tag tag-s">وزارة المالية</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-i"><span class="row-letter">I</span><span class="row-label-text">المدخلات</span></div><div class="sipoc-row-content"><span class="tag tag-i">الميزانية المعتمدة</span><span class="tag tag-i">أوامر الصرف</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-p"><span class="row-letter">P</span><span class="row-label-text">العملية</span></div><div class="sipoc-row-content"><span class="tag tag-p">إعداد الميزانية</span><span class="tag tag-p">صرف المرتبات</span><span class="tag tag-p">المراجعة المالية</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-o"><span class="row-letter">O</span><span class="row-label-text">المخرجات</span></div><div class="sipoc-row-content"><span class="tag tag-o">تقارير مالية</span><span class="tag tag-o">ميزانية معتمدة</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-c"><span class="row-letter">C</span><span class="row-label-text">العميل</span></div><div class="sipoc-row-content"><span class="tag tag-c">الإدارة</span><span class="tag tag-c">الجهاز المركزي</span></div></div></div>
+<div style="margin-top:12px;padding:10px;background:#f7fafd;border-radius:8px;font-size:12px;color:var(--subtext)">
+            🎯 الانحراف المسموح: <b>± 5% عن الميزانية</b>
+</div>
+</div>
+</div>
+<!-- S3 -->
+<div class="process-card">
+<div class="card-header">
+<div class="card-icon" style="background:#fff3d9">💻</div>
+<div><div class="card-title">تكنولوجيا المعلومات</div></div>
+<span class="card-type type-support">مساند</span>
+</div>
+<div class="card-body">
+<div class="sipoc-stack"><div class="sipoc-row"><div class="sipoc-row-label label-s"><span class="row-letter">S</span><span class="row-label-text">المورد</span></div><div class="sipoc-row-content"><span class="tag tag-s">موردو التقنية</span><span class="tag tag-s">وزارة الاتصالات</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-i"><span class="row-letter">I</span><span class="row-label-text">المدخلات</span></div><div class="sipoc-row-content"><span class="tag tag-i">المتطلبات التقنية</span><span class="tag tag-i">بيانات النظام</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-p"><span class="row-letter">P</span><span class="row-label-text">العملية</span></div><div class="sipoc-row-content"><span class="tag tag-p">تطوير الأنظمة</span><span class="tag tag-p">الصيانة الوقائية</span><span class="tag tag-p">أمن المعلومات</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-o"><span class="row-letter">O</span><span class="row-label-text">المخرجات</span></div><div class="sipoc-row-content"><span class="tag tag-o">أنظمة عاملة</span><span class="tag tag-o">تقارير الأمن</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-c"><span class="row-letter">C</span><span class="row-label-text">العميل</span></div><div class="sipoc-row-content"><span class="tag tag-c">جميع الأقسام</span><span class="tag tag-c">المواطنون</span></div></div></div>
+<div style="margin-top:12px;padding:10px;background:#f7fafd;border-radius:8px;font-size:12px;color:var(--subtext)">
+            🎯 توافر الأنظمة: <b>99.5%</b>  |  ⏱️ حل المشكلات: <b>4 ساعات</b>
+</div>
+</div>
+</div>
+<!-- S4 -->
+<div class="process-card">
+<div class="card-header">
+<div class="card-icon" style="background:#fce0e0">⚖️</div>
+<div><div class="card-title">الشؤون القانونية</div></div>
+<span class="card-type type-support">مساند</span>
+</div>
+<div class="card-body">
+<div class="sipoc-stack"><div class="sipoc-row"><div class="sipoc-row-label label-s"><span class="row-letter">S</span><span class="row-label-text">المورد</span></div><div class="sipoc-row-content"><span class="tag tag-s">الجهات القضائية</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-i"><span class="row-letter">I</span><span class="row-label-text">المدخلات</span></div><div class="sipoc-row-content"><span class="tag tag-i">القضايا القانونية</span><span class="tag tag-i">العقود</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-p"><span class="row-letter">P</span><span class="row-label-text">العملية</span></div><div class="sipoc-row-content"><span class="tag tag-p">مراجعة العقود</span><span class="tag tag-p">التقاضي</span><span class="tag tag-p">الرأي القانوني</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-o"><span class="row-letter">O</span><span class="row-label-text">المخرجات</span></div><div class="sipoc-row-content"><span class="tag tag-o">رأي قانوني</span><span class="tag tag-o">عقود موثقة</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-c"><span class="row-letter">C</span><span class="row-label-text">العميل</span></div><div class="sipoc-row-content"><span class="tag tag-c">الإدارة العليا</span><span class="tag tag-c">الأقسام</span></div></div></div>
+</div>
+</div>
+<!-- S5 -->
+<div class="process-card">
+<div class="card-header">
+<div class="card-icon" style="background:#eeddf8">📢</div>
+<div><div class="card-title">العلاقات العامة والتوعية</div></div>
+<span class="card-type type-support">مساند</span>
+</div>
+<div class="card-body">
+<div class="sipoc-stack"><div class="sipoc-row"><div class="sipoc-row-label label-s"><span class="row-letter">S</span><span class="row-label-text">المورد</span></div><div class="sipoc-row-content"><span class="tag tag-s">الإعلام المحلي</span><span class="tag tag-s">المواطنون</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-i"><span class="row-letter">I</span><span class="row-label-text">المدخلات</span></div><div class="sipoc-row-content"><span class="tag tag-i">مقترحات التوعية</span><span class="tag tag-i">بيانات الرضا</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-p"><span class="row-letter">P</span><span class="row-label-text">العملية</span></div><div class="sipoc-row-content"><span class="tag tag-p">حملات التوعية</span><span class="tag tag-p">قياس الرضا</span><span class="tag tag-p">التواصل المجتمعي</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-o"><span class="row-letter">O</span><span class="row-label-text">المخرجات</span></div><div class="sipoc-row-content"><span class="tag tag-o">تقارير الرضا</span><span class="tag tag-o">حملات توعوية</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-c"><span class="row-letter">C</span><span class="row-label-text">العميل</span></div><div class="sipoc-row-content"><span class="tag tag-c">المجتمع المحلي</span><span class="tag tag-c">الإدارة</span></div></div></div>
+<div style="margin-top:12px;padding:10px;background:#f7fafd;border-radius:8px;font-size:12px;color:var(--subtext)">
+            🎯 معدل استجابة البلاغات: <b>72 ساعة</b>
+</div>
+</div>
+</div>
+<!-- S6 -->
+<div class="process-card">
+<div class="card-header">
+<div class="card-icon" style="background:#d9f0e8">🏪</div>
+<div><div class="card-title">المشتريات والمستودعات</div></div>
+<span class="card-type type-support">مساند</span>
+</div>
+<div class="card-body">
+<div class="sipoc-stack"><div class="sipoc-row"><div class="sipoc-row-label label-s"><span class="row-letter">S</span><span class="row-label-text">المورد</span></div><div class="sipoc-row-content"><span class="tag tag-s">الموردون</span><span class="tag tag-s">الجهاز المركزي</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-i"><span class="row-letter">I</span><span class="row-label-text">المدخلات</span></div><div class="sipoc-row-content"><span class="tag tag-i">طلبات الشراء</span><span class="tag tag-i">كشوف الجرد</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-p"><span class="row-letter">P</span><span class="row-label-text">العملية</span></div><div class="sipoc-row-content"><span class="tag tag-p">حصر الاحتياجات</span><span class="tag tag-p">الطرح والتفاوض</span><span class="tag tag-p">الاستلام والجرد</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-o"><span class="row-letter">O</span><span class="row-label-text">المخرجات</span></div><div class="sipoc-row-content"><span class="tag tag-o">مستلزمات توفّرت</span><span class="tag tag-o">تقرير المخزون</span></div></div><div class="sipoc-row"><div class="sipoc-row-label label-c"><span class="row-letter">C</span><span class="row-label-text">العميل</span></div><div class="sipoc-row-content"><span class="tag tag-c">جميع الأقسام</span></div></div></div>
+<div style="margin-top:12px;padding:10px;background:#f7fafd;border-radius:8px;font-size:12px;color:var(--subtext)">
+            🎯 معدل توافر المخزون: <b>95%</b>
+</div>
+</div>
+</div>
+</div>
+</div><!-- end tab-support -->
+<!-- ========== FLOW CHARTS ========== -->
+<div class="tab-content" id="tab-flows">
+<div class="print-section-heading">🗺️ خرائط التدفق — Process Flow Maps</div>
+<div class="section-title">خرائط تدفق العمليات<span>Process Flow Maps - رسم مسار العمل خطوة بخطوة</span></div>
+<!-- Flow 1: Building Permit -->
+<div class="flowchart">
+<div class="flowchart-title">
+        🏗️ خريطة تدفق: إصدار تراخيص البناء
+      </div>
+<!-- Swimlane -->
+<div class="swimlane" style="margin-bottom:0;border-radius:0;border:none;box-shadow:none;">
+<div class="swimlane-header">مسارات العمل (Swimlane)</div>
+<div class="swimlane-row">
+<div class="lane-label">المواطن</div>
+<div class="lane-content">
+<div class="lane-box" style="background:#e8f0fb;color:var(--s-color)">تقديم الطلب والمستندات</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#e8f0fb;color:var(--s-color)">سداد الرسوم</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#e8f0fb;color:var(--s-color)">استلام الترخيص</div>
+</div>
+</div>
+<div class="swimlane-row">
+<div class="lane-label">الاستقبال</div>
+<div class="lane-content">
+<div class="lane-box" style="background:#fff3d9;color:#a06010">استلام الطلب</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#fff3d9;color:#a06010">فحص اكتمال الملف</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#fff3d9;color:#a06010">تسجيل في النظام</div>
+</div>
+</div>
+<div class="swimlane-row">
+<div class="lane-label">الفني الهندسي</div>
+<div class="lane-content">
+<div class="lane-box" style="background:#eeddf8;color:var(--p-color)">مراجعة الرسومات</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#eeddf8;color:var(--p-color)">التحقق من الاشتراطات</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#eeddf8;color:var(--p-color)">تقرير فني</div>
+</div>
+</div>
+<div class="swimlane-row">
+<div class="lane-label">الإدارة</div>
+<div class="lane-content">
+<div class="lane-box" style="background:#fce0e0;color:var(--danger)">مراجعة التقرير</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#fce0e0;color:var(--danger)">القرار: موافقة / رفض</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#fce0e0;color:var(--danger)">توقيع الترخيص</div>
+</div>
+</div>
+<div class="swimlane-row">
+<div class="lane-label">نقاط القرار ⬟</div>
+<div class="lane-content" style="gap:16px">
+<div style="background:var(--accent);color:#1a2940;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:700">
+              ⬟ الملف مكتمل؟
+            </div>
+<div style="font-size:12px;color:var(--subtext)">→ لا: إعادة للمواطن مع ملاحظات</div>
+<div style="background:var(--accent);color:#1a2940;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:700;">
+              ⬟ مطابق للاشتراطات؟
+            </div>
+<div style="font-size:12px;color:var(--subtext)">→ لا: رفض مسبّب</div>
+</div>
+</div>
+</div>
+<div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap">
+<div style="background:#e8f0fb;color:var(--s-color);padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600">🕐 المرحلة 1-2: 2 أيام</div>
+<div style="background:#eeddf8;color:var(--p-color);padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600">🕐 المرحلة 3: 7 أيام</div>
+<div style="background:#fce0e0;color:var(--danger);padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600">🕐 المرحلة 4: 3 أيام</div>
+<div style="background:#d9f0e8;color:var(--secondary);padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600">✅ المجموع المستهدف: 15 يوم</div>
+</div>
+</div>
+<!-- Flow 2: Sanitation -->
+<div class="flowchart" style="margin-top:24px">
+<div class="flowchart-title">🚿 خريطة تدفق: معالجة بلاغات الصرف الصحي</div>
+<div class="swimlane" style="margin-bottom:0;border-radius:0;border:none;box-shadow:none;">
+<div class="swimlane-header">مسار الاستجابة للبلاغات</div>
+<div class="swimlane-row">
+<div class="lane-label">المواطن</div>
+<div class="lane-content">
+<div class="lane-box" style="background:#e8f0fb;color:var(--s-color)">تقديم البلاغ (هاتف / تطبيق)</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#e8f0fb;color:var(--s-color)">متابعة حالة البلاغ</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#e8f0fb;color:var(--s-color)">تقييم الخدمة</div>
+</div>
+</div>
+<div class="swimlane-row">
+<div class="lane-label">مركز الاتصال</div>
+<div class="lane-content">
+<div class="lane-box" style="background:#fff3d9;color:#a06010">استقبال البلاغ وتصنيفه</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#fff3d9;color:#a06010">تحديد الأولوية</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#fff3d9;color:#a06010">إغلاق البلاغ</div>
+</div>
+</div>
+<div class="swimlane-row">
+<div class="lane-label">الفريق الميداني</div>
+<div class="lane-content">
+<div class="lane-box" style="background:#d9f0e8;color:var(--secondary)">الكشف الميداني</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#d9f0e8;color:var(--secondary)">تنفيذ الإصلاح</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#d9f0e8;color:var(--secondary)">رفع تقرير الإنجاز</div>
+</div>
+</div>
+<div class="swimlane-row">
+<div class="lane-label">نقطة القرار ⬟</div>
+<div class="lane-content">
+<div style="background:var(--accent);color:#1a2940;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:700">⬟ طارئ؟</div>
+<div style="font-size:12px;color:var(--subtext)">نعم: استجابة فورية ≤ 4 ساعات</div>
+<div style="font-size:12px;color:var(--subtext)">لا: جدولة ≤ 7 أيام</div>
+<div style="background:var(--accent);color:#1a2940;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:700">⬟ يحتاج مقاول؟</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Flow 3: Health Services -->
+<div class="flowchart" style="margin-top:24px">
+<div class="flowchart-title">🏥 خريطة تدفق: تقديم الخدمات الصحية والتطعيم</div>
+<div class="swimlane" style="margin-bottom:0;border-radius:0;border:none;box-shadow:none;">
+<div class="swimlane-header">مسار الخدمة الصحية والبيطرية</div>
+<div class="swimlane-row">
+<div class="lane-label">المواطن / المربّي</div>
+<div class="lane-content">
+<div class="lane-box" style="background:#e8f0fb;color:var(--s-color)">التقدّم بطلب الخدمة</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#e8f0fb;color:var(--s-color)">الحضور للموعد</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#e8f0fb;color:var(--s-color)">استلام التقرير / الشهادة</div>
+</div>
+</div>
+<div class="swimlane-row">
+<div class="lane-label">الاستقبال الصحي</div>
+<div class="lane-content">
+<div class="lane-box" style="background:#fff3d9;color:#a06010">تسجيل البيانات</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#fff3d9;color:#a06010">تحديد نوع الخدمة</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#fff3d9;color:#a06010">جدولة الموعد</div>
+</div>
+</div>
+<div class="swimlane-row">
+<div class="lane-label">الطاقم الطبي/البيطري</div>
+<div class="lane-content">
+<div class="lane-box" style="background:#fde8d4;color:var(--o-color)">الفحص والتشخيص</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#fde8d4;color:var(--o-color)">التطعيم / العلاج</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#fde8d4;color:var(--o-color)">توثيق الحالة</div>
+</div>
+</div>
+<div class="swimlane-row">
+<div class="lane-label">الرقابة الصحية</div>
+<div class="lane-content">
+<div class="lane-box" style="background:#fce0e0;color:var(--danger)">مراجعة السجلات</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#fce0e0;color:var(--danger)">رصد الحالات الوبائية</div>
+<div class="lane-arrow">◀</div>
+<div class="lane-box" style="background:#fce0e0;color:var(--danger)">إصدار الشهادة / القرار</div>
+</div>
+</div>
+<div class="swimlane-row">
+<div class="lane-label">نقطة القرار ⬟</div>
+<div class="lane-content">
+<div style="background:var(--accent);color:#1a2940;padding:8px 16px;border-radius:6px;font-size:12px;font-weight:700">⬟ حالة وبائية؟</div>
+<div style="font-size:12px;color:var(--subtext)">نعم: تفعيل خطة مكافحة الأوبئة فوراً</div>
+<div style="font-size:12px;color:var(--subtext)">لا: استكمال المسار الروتيني</div>
+</div>
+</div>
+</div>
+<div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap">
+<div style="background:#fde8d4;color:var(--o-color);padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600">🎯 تغطية التطعيم: ≥ 95%</div>
+<div style="background:#fce0e0;color:var(--danger);padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600">⏱️ استجابة الطوارئ الوبائية: 2 ساعة</div>
+</div>
+</div>
+<!-- Flow 4: Roads & Infrastructure -->
+<div class="flowchart" style="margin-top:24px">
+<div class="flowchart-title">🛣️ خريطة تدفق: مشروعات الطرق والبنية التحتية</div>
+<div class="flow-container">
+<div class="flow-step">
+<div class="flow-node" style="background:#e8f0fb">📋</div>
+<div class="flow-label">حصر الاحتياجات</div>
+<div class="flow-sub">المسح الميداني</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#d9f0e8">💰</div>
+<div class="flow-label">الاعتماد المالي</div>
+<div class="flow-sub">إدراج الموازنة</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#fff3d9">📑</div>
+<div class="flow-label">الطرح والتعاقد</div>
+<div class="flow-sub">اختيار المقاول</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-decision"><span>⬟</span></div>
+<div class="flow-label">مطابق للمواصفات؟</div>
+<div class="flow-sub">نعم / لا</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#eeddf8">🚧</div>
+<div class="flow-label">تنفيذ الأعمال</div>
+<div class="flow-sub">إشراف هندسي</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#fce0e0">📝</div>
+<div class="flow-label">الاستلام والتسليم</div>
+<div class="flow-sub">محضر استلام</div>
+</div>
+</div>
+<div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap">
+<div style="background:#d9f0e8;color:var(--secondary);padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600">✅ إنجاز المشروعات في الموعد: ≥ 90%</div>
+</div>
+</div>
+<!-- Flow 5: Waste -->
+<div class="flowchart" style="margin-top:24px">
+<div class="flowchart-title">🌿 خريطة تدفق: عمليات جمع القمامة اليومية</div>
+<div class="flow-container">
+<div class="flow-step">
+<div class="flow-node" style="background:#e8f0fb">📋</div>
+<div class="flow-label">تجهيز المسارات</div>
+<div class="flow-sub">خطة يومية</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#d9f0e8">🚛</div>
+<div class="flow-label">تشغيل السيارات</div>
+<div class="flow-sub">5:00 ص</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#fff3d9">🏘️</div>
+<div class="flow-label">جمع الأحياء</div>
+<div class="flow-sub">وفق الجدول</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-decision"><span>⬟</span></div>
+<div class="flow-label">السيارة ممتلئة؟</div>
+<div class="flow-sub">نعم / لا</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#eeddf8">🏭</div>
+<div class="flow-label">نقل للمصب</div>
+<div class="flow-sub">التفريغ والعودة</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#fce0e0">📊</div>
+<div class="flow-label">تقرير يومي</div>
+<div class="flow-sub">إدخال البيانات</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#d9f0e8">✅</div>
+<div class="flow-label">إغلاق اليوم</div>
+<div class="flow-sub">مراجعة الإنجاز</div>
+</div>
+</div>
+</div>
+<!-- Support processes flow maps -->
+<div class="section-title" style="margin-top:36px">خرائط تدفق الأعمال المساندة<span>Support Process Flows - تدفق العمليات المُمكِّنة</span></div>
+<!-- Flow 6: HR -->
+<div class="flowchart">
+<div class="flowchart-title">👩‍💼 خريطة تدفق: إدارة الموارد البشرية</div>
+<div class="flow-container">
+<div class="flow-step">
+<div class="flow-node" style="background:#e6f4ef">📥</div>
+<div class="flow-label">طلب تعيين/تدريب</div>
+<div class="flow-sub">من الأقسام</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#e8f0fb">✅</div>
+<div class="flow-label">اعتماد الديوان العام</div>
+<div class="flow-sub">مطابقة الهيكل</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#fff3d9">🎓</div>
+<div class="flow-label">الاستقطاب / التدريب</div>
+<div class="flow-sub">تنفيذ البرنامج</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#eeddf8">📊</div>
+<div class="flow-label">تقييم الأداء</div>
+<div class="flow-sub">دوري سنوي</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#d9f0e8">📁</div>
+<div class="flow-label">تحديث الملف الوظيفي</div>
+<div class="flow-sub">أرشفة</div>
+</div>
+</div>
+</div>
+<!-- Flow 7: Finance -->
+<div class="flowchart" style="margin-top:24px">
+<div class="flowchart-title">💰 خريطة تدفق: الشؤون المالية والمحاسبة</div>
+<div class="flow-container">
+<div class="flow-step">
+<div class="flow-node" style="background:#e8f0fb">📝</div>
+<div class="flow-label">إعداد مشروع الموازنة</div>
+<div class="flow-sub">سنوي</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#fff3d9">✅</div>
+<div class="flow-label">اعتماد المحافظة</div>
+<div class="flow-sub">وزارة المالية</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#eeddf8">💳</div>
+<div class="flow-label">صرف المستحقات</div>
+<div class="flow-sub">مرتبات / موردين</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#fce0e0">🔍</div>
+<div class="flow-label">المراجعة المالية</div>
+<div class="flow-sub">داخلية / مركزية</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#d9f0e8">📑</div>
+<div class="flow-label">إصدار التقارير المالية</div>
+<div class="flow-sub">شهري / سنوي</div>
+</div>
+</div>
+</div>
+<!-- Flow 8: IT -->
+<div class="flowchart" style="margin-top:24px">
+<div class="flowchart-title">💻 خريطة تدفق: تكنولوجيا المعلومات</div>
+<div class="flow-container">
+<div class="flow-step">
+<div class="flow-node" style="background:#e8f0fb">📩</div>
+<div class="flow-label">استلام طلب تقني</div>
+<div class="flow-sub">من الأقسام / المواطن</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-decision"><span>⬟</span></div>
+<div class="flow-label">عطل أم تطوير؟</div>
+<div class="flow-sub">تصنيف</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#fff3d9">🔧</div>
+<div class="flow-label">الصيانة / التطوير</div>
+<div class="flow-sub">تنفيذ</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#fce0e0">🛡️</div>
+<div class="flow-label">فحص أمن المعلومات</div>
+<div class="flow-sub">قبل التشغيل</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#d9f0e8">✅</div>
+<div class="flow-label">تشغيل واختبار</div>
+<div class="flow-sub">إغلاق الطلب</div>
+</div>
+</div>
+</div>
+<!-- Flow 9: Legal -->
+<div class="flowchart" style="margin-top:24px">
+<div class="flowchart-title">⚖️ خريطة تدفق: الشؤون القانونية</div>
+<div class="flow-container">
+<div class="flow-step">
+<div class="flow-node" style="background:#fce0e0">📨</div>
+<div class="flow-label">استلام القضية / العقد</div>
+<div class="flow-sub">من الإدارة</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#fff3d9">📖</div>
+<div class="flow-label">المراجعة القانونية</div>
+<div class="flow-sub">دراسة المستندات</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-decision"><span>⬟</span></div>
+<div class="flow-label">يحتاج تقاضٍ؟</div>
+<div class="flow-sub">نعم / لا</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#eeddf8">🏛️</div>
+<div class="flow-label">المتابعة القضائية</div>
+<div class="flow-sub">عند الحاجة</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#d9f0e8">📜</div>
+<div class="flow-label">إصدار الرأي القانوني</div>
+<div class="flow-sub">توثيق واعتماد</div>
+</div>
+</div>
+</div>
+<!-- Flow 10: PR -->
+<div class="flowchart" style="margin-top:24px">
+<div class="flowchart-title">📢 خريطة تدفق: العلاقات العامة والتوعية</div>
+<div class="flow-container">
+<div class="flow-step">
+<div class="flow-node" style="background:#eeddf8">💡</div>
+<div class="flow-label">رصد احتياجات التوعية</div>
+<div class="flow-sub">بلاغات / استطلاعات</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#fff3d9">🗓️</div>
+<div class="flow-label">إعداد الحملة</div>
+<div class="flow-sub">خطة وموارد</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#e8f0fb">📣</div>
+<div class="flow-label">تنفيذ التواصل المجتمعي</div>
+<div class="flow-sub">ميداني / إعلامي</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#d9f0e8">📊</div>
+<div class="flow-label">قياس الرضا</div>
+<div class="flow-sub">استطلاع رأي</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#fce0e0">📑</div>
+<div class="flow-label">تقرير ورفع التوصيات</div>
+<div class="flow-sub">للإدارة</div>
+</div>
+</div>
+</div>
+<!-- Flow 11: Procurement -->
+<div class="flowchart" style="margin-top:24px">
+<div class="flowchart-title">🏪 خريطة تدفق: المشتريات والمستودعات</div>
+<div class="flow-container">
+<div class="flow-step">
+<div class="flow-node" style="background:#d9f0e8">📋</div>
+<div class="flow-label">حصر الاحتياجات</div>
+<div class="flow-sub">من الأقسام</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#fff3d9">📑</div>
+<div class="flow-label">الطرح والتفاوض</div>
+<div class="flow-sub">مع الموردين</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-decision"><span>⬟</span></div>
+<div class="flow-label">مطابق للمواصفات؟</div>
+<div class="flow-sub">فحص الاستلام</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#e8f0fb">📦</div>
+<div class="flow-label">الاستلام والجرد</div>
+<div class="flow-sub">تسكين بالمستودع</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow">◀</div>
+<div class="flow-node" style="background:#fce0e0">📤</div>
+<div class="flow-label">الصرف للأقسام</div>
+<div class="flow-sub">تحديث المخزون</div>
+</div>
+</div>
+</div>
+</div><!-- end tab-flows -->
+<!-- ========== PERFORMANCE MATRIX ========== -->
+<div class="tab-content" id="tab-matrix">
+<div class="print-section-heading">📊 مصفوفة مؤشرات الأداء — KPI Matrix</div>
+<div class="section-title">مصفوفة مؤشرات الأداء KPIs<span>Key Performance Indicators - لكل عملية مؤشراتها</span></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+<div style="background:#d9f0e8;color:var(--secondary);padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700">✔ مؤشرات محققة: 18 من 22 (82%)</div>
+<div style="background:#fff3d9;color:#a06010;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:700">↻ تحت التحسين: 4 من 22 (18%)</div>
+</div>
+<div class="flowchart">
+<table class="matrix-table">
+<thead>
+<tr>
+<th>العملية</th>
+<th>النوع</th>
+<th>المؤشر</th>
+<th>المستهدف</th><th>القيمة الفعلية</th><th>الحالة</th>
+<th>طريقة القياس</th>
+<th>الدورية</th>
+<th>الأولوية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>تراخيص البناء</td>
+<td><span style="background:#e8f0fb;color:var(--s-color);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">رئيسي</span></td>
+<td>متوسط وقت إصدار الترخيص</td>
+<td>≤ 15 يوم</td><td><span class="actual-value">13 يوم</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>نظام تتبع الطلبات</td>
+<td>شهري</td>
+<td><span class="priority-high">عالية</span></td>
+</tr>
+<tr>
+<td>تراخيص البناء</td>
+<td><span style="background:#e8f0fb;color:var(--s-color);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">رئيسي</span></td>
+<td>نسبة الطلبات المكتملة في الوقت</td>
+<td>≥ 90%</td><td><span class="actual-value">92%</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>تقرير نظام المتابعة</td>
+<td>شهري</td>
+<td><span class="priority-high">عالية</span></td>
+</tr>
+<tr>
+<td>الصرف الصحي</td>
+<td><span style="background:#e8f0fb;color:var(--s-color);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">رئيسي</span></td>
+<td>وقت استجابة البلاغات الطارئة</td>
+<td>≤ 4 ساعات</td><td><span class="actual-value">3.5 ساعة</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>نظام البلاغات</td>
+<td>يومي</td>
+<td><span class="priority-high">عالية</span></td>
+</tr>
+<tr>
+<td>الصرف الصحي</td>
+<td><span style="background:#e8f0fb;color:var(--s-color);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">رئيسي</span></td>
+<td>نسبة إغلاق البلاغات</td>
+<td>≥ 95%</td><td><span class="actual-value">93%</span></td><td><span class="status-progress">↻ تحت التحسين</span></td>
+<td>تقرير المتابعة</td>
+<td>أسبوعي</td>
+<td><span class="priority-med">متوسطة</span></td>
+</tr>
+<tr>
+<td>الخدمات الصحية</td>
+<td><span style="background:#e8f0fb;color:var(--s-color);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">رئيسي</span></td>
+<td>نسبة تغطية التطعيم</td>
+<td>≥ 95%</td><td><span class="actual-value">96%</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>سجلات التطعيم</td>
+<td>ربع سنوي</td>
+<td><span class="priority-high">عالية</span></td>
+</tr>
+<tr>
+<td>الخدمات الصحية</td>
+<td><span style="background:#e8f0fb;color:var(--s-color);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">رئيسي</span></td>
+<td>زمن استجابة الطوارئ الوبائية</td>
+<td>≤ 2 ساعة</td><td><span class="actual-value">1.5 ساعة</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>سجل الحالات</td>
+<td>فوري عند الحدوث</td>
+<td><span class="priority-high">عالية</span></td>
+</tr>
+<tr>
+<td>النظافة العامة</td>
+<td><span style="background:#e8f0fb;color:var(--s-color);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">رئيسي</span></td>
+<td>نسبة تغطية الأحياء يومياً</td>
+<td>100%</td><td><span class="actual-value">98%</span></td><td><span class="status-progress">↻ تحت التحسين</span></td>
+<td>سجل المسارات</td>
+<td>يومي</td>
+<td><span class="priority-high">عالية</span></td>
+</tr>
+<tr>
+<td>النظافة العامة</td>
+<td><span style="background:#e8f0fb;color:var(--s-color);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">رئيسي</span></td>
+<td>رضا المواطن عن النظافة</td>
+<td>≥ 80%</td><td><span class="actual-value">83%</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>استطلاع رأي</td>
+<td>ربع سنوي</td>
+<td><span class="priority-med">متوسطة</span></td>
+</tr>
+<tr>
+<td>الطرق والبنية التحتية</td>
+<td><span style="background:#e8f0fb;color:var(--s-color);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">رئيسي</span></td>
+<td>نسبة إنجاز المشروعات في موعدها</td>
+<td>≥ 90%</td><td><span class="actual-value">88%</span></td><td><span class="status-progress">↻ تحت التحسين</span></td>
+<td>تقرير المشروعات</td>
+<td>شهري</td>
+<td><span class="priority-high">عالية</span></td>
+</tr>
+<tr>
+<td>الطرق والبنية التحتية</td>
+<td><span style="background:#e8f0fb;color:var(--s-color);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">رئيسي</span></td>
+<td>نسبة الانحراف عن الموازنة المعتمدة للمشروع</td>
+<td>≤ ± 10%</td><td><span class="actual-value">7%</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>محاضر الاستلام</td>
+<td>عند كل مشروع</td>
+<td><span class="priority-med">متوسطة</span></td>
+</tr>
+<tr>
+<td>الموارد البشرية</td>
+<td><span style="background:#e6f4ef;color:var(--secondary);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">مساند</span></td>
+<td>ساعات التدريب للموظف/سنة</td>
+<td>≥ 40 ساعة</td><td><span class="actual-value">45 ساعة</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>سجل التدريب</td>
+<td>سنوي</td>
+<td><span class="priority-med">متوسطة</span></td>
+</tr>
+<tr>
+<td>الموارد البشرية</td>
+<td><span style="background:#e6f4ef;color:var(--secondary);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">مساند</span></td>
+<td>نسبة إنجاز التعيينات في الموعد</td>
+<td>≥ 85%</td><td><span class="actual-value">87%</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>سجل التعيينات</td>
+<td>ربع سنوي</td>
+<td><span class="priority-med">متوسطة</span></td>
+</tr>
+<tr>
+<td>الشؤون المالية</td>
+<td><span style="background:#e6f4ef;color:var(--secondary);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">مساند</span></td>
+<td>نسبة الانحراف في الميزانية</td>
+<td>≤ ± 5%</td><td><span class="actual-value">4%</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>التقرير المالي</td>
+<td>شهري</td>
+<td><span class="priority-high">عالية</span></td>
+</tr>
+<tr>
+<td>الشؤون المالية</td>
+<td><span style="background:#e6f4ef;color:var(--secondary);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">مساند</span></td>
+<td>زمن صرف المستحقات للموردين</td>
+<td>≤ 15 يوم</td><td><span class="actual-value">12 يوم</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>سجل المدفوعات</td>
+<td>شهري</td>
+<td><span class="priority-med">متوسطة</span></td>
+</tr>
+<tr>
+<td>تكنولوجيا المعلومات</td>
+<td><span style="background:#e6f4ef;color:var(--secondary);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">مساند</span></td>
+<td>معدل توافر الأنظمة</td>
+<td>≥ 99.5%</td><td><span class="actual-value">99.2%</span></td><td><span class="status-progress">↻ تحت التحسين</span></td>
+<td>نظام المراقبة</td>
+<td>يومي</td>
+<td><span class="priority-high">عالية</span></td>
+</tr>
+<tr>
+<td>تكنولوجيا المعلومات</td>
+<td><span style="background:#e6f4ef;color:var(--secondary);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">مساند</span></td>
+<td>زمن حل الأعطال التقنية</td>
+<td>≤ 4 ساعات</td><td><span class="actual-value">3 ساعات</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>سجل تذاكر الدعم</td>
+<td>أسبوعي</td>
+<td><span class="priority-med">متوسطة</span></td>
+</tr>
+<tr>
+<td>المشتريات</td>
+<td><span style="background:#e6f4ef;color:var(--secondary);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">مساند</span></td>
+<td>معدل توافر المواد في المستودع</td>
+<td>≥ 95%</td><td><span class="actual-value">96%</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>نظام المخزون</td>
+<td>أسبوعي</td>
+<td><span class="priority-med">متوسطة</span></td>
+</tr>
+<tr>
+<td>المشتريات</td>
+<td><span style="background:#e6f4ef;color:var(--secondary);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">مساند</span></td>
+<td>زمن دورة الطرح والتعاقد</td>
+<td>≤ 21 يوم</td><td><span class="actual-value">19 يوم</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>سجل المناقصات</td>
+<td>عند كل طرح</td>
+<td><span class="priority-med">متوسطة</span></td>
+</tr>
+<tr>
+<td>الشؤون القانونية</td>
+<td><span style="background:#e6f4ef;color:var(--secondary);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">مساند</span></td>
+<td>زمن إصدار الرأي القانوني</td>
+<td>≤ 7 أيام</td><td><span class="actual-value">6 أيام</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>سجل الاستشارات</td>
+<td>شهري</td>
+<td><span class="priority-med">متوسطة</span></td>
+</tr>
+<tr>
+<td>الشؤون القانونية</td>
+<td><span style="background:#e6f4ef;color:var(--secondary);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">مساند</span></td>
+<td>نسبة العقود المراجعة قانونياً قبل التوقيع</td>
+<td>100%</td><td><span class="actual-value">100%</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>سجل العقود</td>
+<td>عند كل عقد</td>
+<td><span class="priority-high">عالية</span></td>
+</tr>
+<tr>
+<td>العلاقات العامة والتوعية</td>
+<td><span style="background:#e6f4ef;color:var(--secondary);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">مساند</span></td>
+<td>زمن الرد على بلاغات وشكاوى المواطنين</td>
+<td>≤ 72 ساعة</td><td><span class="actual-value">65 ساعة</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>نظام البلاغات</td>
+<td>أسبوعي</td>
+<td><span class="priority-med">متوسطة</span></td>
+</tr>
+<tr>
+<td>العلاقات العامة والتوعية</td>
+<td><span style="background:#e6f4ef;color:var(--secondary);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600">مساند</span></td>
+<td>عدد الحملات التوعوية المنفّذة</td>
+<td>≥ 4 حملات/سنة</td><td><span class="actual-value">5 حملات/سنة</span></td><td><span class="status-achieved">✔ محقق</span></td>
+<td>تقرير الحملات</td>
+<td>ربع سنوي</td>
+<td><span class="priority-low">منخفضة</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div><!-- end tab-matrix -->
+<!-- ========== GOVERNANCE ========== -->
+<div class="tab-content" id="tab-governance">
+<div class="print-section-heading">🏛️ نموذج الحوكمة — Governance Model</div>
+<div class="section-title">نموذج الحوكمة والمتابعة<span>Governance Model - هيكل المسؤوليات والمراجعة</span></div>
+<!-- RACI Matrix -->
+<div class="flowchart" style="margin-bottom:24px">
+<div class="flowchart-title">🎯 مصفوفة RACI - توزيع المسؤوليات</div>
+<table class="matrix-table">
+<thead>
+<tr>
+<th>العملية</th>
+<th>رئيس الوحدة<br/><small>R=مسؤول، A=محاسَب</small></th>
+<th>مدير القسم<br/><small>C=يستشار</small></th>
+<th>الموظف التنفيذي<br/><small>I=يُبلَّغ</small></th>
+<th>الجهات الرقابية</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>تراخيص البناء</td>
+<td><span class="priority-high">A</span></td>
+<td><span class="priority-med">R</span></td>
+<td>R</td>
+<td>I</td>
+</tr>
+<tr>
+<td>الصرف الصحي</td>
+<td><span class="priority-high">A</span></td>
+<td><span class="priority-med">R</span></td>
+<td>R</td>
+<td>C</td>
+</tr>
+<tr>
+<td>الخدمات الصحية</td>
+<td>I</td>
+<td><span class="priority-high">A</span></td>
+<td>R</td>
+<td><span class="priority-med">C</span></td>
+</tr>
+<tr>
+<td>النظافة العامة</td>
+<td><span class="priority-high">A</span></td>
+<td><span class="priority-med">R</span></td>
+<td>R</td>
+<td>I</td>
+</tr>
+<tr>
+<td>الطرق والبنية التحتية</td>
+<td><span class="priority-high">A</span></td>
+<td><span class="priority-med">C</span></td>
+<td>R</td>
+<td>I</td>
+</tr>
+<tr>
+<td>الموارد البشرية</td>
+<td>I</td>
+<td><span class="priority-high">A</span></td>
+<td>R</td>
+<td>I</td>
+</tr>
+<tr>
+<td>الشؤون المالية</td>
+<td><span class="priority-high">A</span></td>
+<td>I</td>
+<td>R</td>
+<td><span class="priority-med">C</span></td>
+</tr>
+<tr>
+<td>تكنولوجيا المعلومات</td>
+<td>I</td>
+<td><span class="priority-high">A</span></td>
+<td>R</td>
+<td>I</td>
+</tr>
+<tr>
+<td>المشتريات</td>
+<td><span class="priority-high">A</span></td>
+<td><span class="priority-med">R</span></td>
+<td>R</td>
+<td>I</td>
+</tr>
+<tr>
+<td>الشؤون القانونية</td>
+<td><span class="priority-high">A</span></td>
+<td>I</td>
+<td>R</td>
+<td><span class="priority-med">C</span></td>
+</tr>
+<tr>
+<td>العلاقات العامة والتوعية</td>
+<td>I</td>
+<td><span class="priority-high">A</span></td>
+<td>R</td>
+<td>I</td>
+</tr>
+</tbody>
+</table>
+<div style="margin-top:12px;font-size:12px;color:var(--subtext);display:flex;gap:16px;flex-wrap:wrap">
+<span>🔴 <b>R</b> = Responsible (المنفّذ)</span>
+<span>🟠 <b>A</b> = Accountable (المحاسَب)</span>
+<span>🟡 <b>C</b> = Consulted (يُستشار)</span>
+<span>🟢 <b>I</b> = Informed (يُبلَّغ)</span>
+</div>
+</div>
+<!-- Review Cycle -->
+<div class="flowchart">
+<div class="flowchart-title">📅 دورة المراجعة والتحسين المستمر (PDCA)</div>
+<div class="flow-container">
+<div class="flow-step">
+<div class="flow-node" style="background:#e8f0fb;border:3px solid var(--s-color)">📋</div>
+<div class="flow-label" style="color:var(--s-color)">Plan - التخطيط</div>
+<div class="flow-sub">وضع الأهداف والخطط الدورية</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow" style="color:var(--s-color)">◀</div>
+<div class="flow-node" style="background:#d9f0e8;border:3px solid var(--secondary)">⚙️</div>
+<div class="flow-label" style="color:var(--secondary)">Do - التنفيذ</div>
+<div class="flow-sub">تطبيق العمليات وتوثيق الأداء</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow" style="color:var(--secondary)">◀</div>
+<div class="flow-node" style="background:#eeddf8;border:3px solid var(--p-color)">🔍</div>
+<div class="flow-label" style="color:var(--p-color)">Check - المراجعة</div>
+<div class="flow-sub">قياس مؤشرات الأداء KPIs</div>
+</div>
+<div class="flow-step">
+<div class="flow-arrow" style="color:var(--p-color)">◀</div>
+<div class="flow-node" style="background:#fde8d4;border:3px solid var(--o-color)">🔧</div>
+<div class="flow-label" style="color:var(--o-color)">Act - التحسين</div>
+<div class="flow-sub">تصحيح الانحرافات وتطوير العمليات</div>
+</div>
+</div>
+<!-- Review schedule -->
+<div style="margin-top:24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+<div style="background:#e8f0fb;border-radius:10px;padding:14px">
+<div style="font-weight:700;font-size:13px;color:var(--s-color)">📆 يومياً</div>
+<div style="font-size:12px;margin-top:6px;color:var(--text)">تقارير النظافة والصرف الصحي</div>
+</div>
+<div style="background:#d9f0e8;border-radius:10px;padding:14px">
+<div style="font-weight:700;font-size:13px;color:var(--secondary)">📆 أسبوعياً</div>
+<div style="font-size:12px;margin-top:6px;color:var(--text)">متابعة البلاغات والمشروعات</div>
+</div>
+<div style="background:#eeddf8;border-radius:10px;padding:14px">
+<div style="font-weight:700;font-size:13px;color:var(--p-color)">📆 شهرياً</div>
+<div style="font-size:12px;margin-top:6px;color:var(--text)">اجتماع مراجعة الأداء الشامل</div>
+</div>
+<div style="background:#fde8d4;border-radius:10px;padding:14px">
+<div style="font-weight:700;font-size:13px;color:var(--o-color)">📆 ربع سنوي</div>
+<div style="font-size:12px;margin-top:6px;color:var(--text)">مراجعة KPIs ورضا المواطن</div>
+</div>
+<div style="background:#fce0e0;border-radius:10px;padding:14px">
+<div style="font-weight:700;font-size:13px;color:var(--danger)">📆 سنوياً</div>
+<div style="font-size:12px;margin-top:6px;color:var(--text)">مراجعة استراتيجية شاملة وتحديث الخطة</div>
+</div>
+</div>
+</div>
+</div><!-- end tab-governance -->
+</div><!-- end section tabs -->
+</div><!-- end container -->
+<div class="footer">
+<div>الوحدة المحلية بالشعراء — خطة العمليات المتكاملة بمنهجية SIPOC</div>
+<div style="margin-top:6px;font-size:11px">تُراجع ويُحدَّث هذا الوثيق سنوياً وفق دورة التحسين المستمر PDCA</div>
+</div>
+<script>
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      const ids = ['main','support','flows','matrix','governance'];
+      t.classList.toggle('active', ids[i] === name);
+    });
+    document.querySelectorAll('.tab-content').forEach(c => {
+      c.classList.toggle('active', c.id === 'tab-' + name);
+    });
+  }
+</script>
+</body>
+</html>
